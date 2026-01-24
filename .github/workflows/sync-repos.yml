@@ -1,0 +1,46 @@
+name: Sync Active Repositories
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get active public repos (last 30 days)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATE_THRESHOLD=$(date -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)
+
+          echo "# Active Public Repositories" > ACTIVE_REPOS.md
+          echo "" >> ACTIVE_REPOS.md
+          echo "Last updated: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> ACTIVE_REPOS.md
+          echo "" >> ACTIVE_REPOS.md
+          echo "Public repositories with activity in the last 30 days:" >> ACTIVE_REPOS.md
+          echo "" >> ACTIVE_REPOS.md
+
+          gh api /users/HikaruEgashira/repos --paginate --jq ".[] | select(.visibility == \"public\") | select(.pushed_at > \"$DATE_THRESHOLD\") | \"- [\(.name)](\(.html_url)) - \(.pushed_at)\"" >> ACTIVE_REPOS.md
+
+          echo "" >> ACTIVE_REPOS.md
+          echo "---" >> ACTIVE_REPOS.md
+          echo "" >> ACTIVE_REPOS.md
+          echo "To enable CodeRabbit for these repositories:" >> ACTIVE_REPOS.md
+          echo "1. Go to https://github.com/apps/coderabbitai/installations/select_target" >> ACTIVE_REPOS.md
+          echo "2. Select 'Only select repositories'" >> ACTIVE_REPOS.md
+          echo "3. Add the repositories listed above" >> ACTIVE_REPOS.md
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ACTIVE_REPOS.md
+          git diff --staged --quiet || git commit -m "chore: update active repos list"
+          git push
