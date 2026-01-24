@@ -1,0 +1,15 @@
+language: ja-JP
+
+reviews:
+  profile: chill
+  early_access: true
+  request_changes_workflow: true
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  learnings:
+    scope: global
+  pull_requests:
+    scope: auto
