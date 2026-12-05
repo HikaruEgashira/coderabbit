@@ -3,7 +3,6 @@ language: ja-JP
 
 reviews:
   profile: chill
-  early_access: true
   request_changes_workflow: true
   poem: false
 
